@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { IsNull } from "typeorm";
 import {
   generateAccessToken,
   generateRefreshToken,
 } from "../../common/utils/jwt.util.js";
-import { compareData, hashData } from "../../common/utils/string.util.js";
+import { compareData } from "../../common/utils/string.util.js";
 import AppDataSource from "../../config/database.js";
 import { env } from "../../config/env.js";
 import { RefreshTokenEntity } from "../../database/entities/refresh-token.entity.js";
@@ -59,7 +60,9 @@ export const authService = {
         sid: session.uuid,
       });
 
-      const refreshTokenHashed = await hashData(refreshTokenGenerated)
+      const refreshTokenHashed = createHash("sha256")
+        .update(refreshTokenGenerated)
+        .digest("hex");
 
       await transactionalManager.save(RefreshTokenEntity, {
         session,
@@ -76,9 +79,13 @@ export const authService = {
     });
   },
   async signOut(refreshToken: string) {
+    const refreshTokenHashed = createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+
     await AppDataSource.manager.transaction(async (transactionalManager) => {
       const refreshTokenFound = await refreshTokenRepository.findCurrent(
-        refreshToken,
+        refreshTokenHashed,
         transactionalManager,
       );
 

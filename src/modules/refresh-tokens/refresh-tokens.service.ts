@@ -1,7 +1,5 @@
 import { EntityManager, IsNull } from "typeorm";
-import {
-  saveAccessAndRefreshTokens
-} from "../../common/utils/auth.util.js";
+import { saveAccessAndRefreshTokens } from "../../common/utils/auth.util.js";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -11,6 +9,7 @@ import { RefreshTokenEntity } from "../../database/entities/refresh-token.entity
 import { UnauthorizedException } from "../../exceptions/unauthorized.exception.js";
 import { tokensInfoFormatted } from "../../mappers/auth.mapper.js";
 import { ITokensInfo } from "../auth/auth.types.js";
+import { createHash } from "node:crypto";
 
 export const refreshTokenService = {
   async rotate(
@@ -29,6 +28,10 @@ export const refreshTokenService = {
       sid: refreshTokenFound.session.uuid,
     });
 
+    const refreshTokenHashed = createHash("sha256")
+      .update(refreshTokenGenerated)
+      .digest("hex");
+
     const refreshTokenExpiresAt = new Date();
 
     refreshTokenExpiresAt.setDate(refreshTokenExpiresAt.getDate() + 7);
@@ -38,7 +41,7 @@ export const refreshTokenService = {
       {
         user: refreshTokenFound.session.user,
         refreshToken: {
-          token: refreshTokenGenerated,
+          token: refreshTokenHashed,
           expiresAt: refreshTokenExpiresAt,
         },
       },
