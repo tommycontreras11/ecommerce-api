@@ -101,64 +101,80 @@ export const authService = {
       await transactionalManager.update(
         RefreshTokenEntity,
         {
-          session: { uuid: refreshTokenFound.session.uuid },
+          session: { id: refreshTokenFound.session.id },
           revoked_at: IsNull(),
         },
         { revoked_at: new Date() },
       );
     });
   },
-  async refresh(token_hash: string): Promise<ITokensInfo> {
-    let isRefreshTokenReuseDetected = false;
+  async refresh(refreshToken: string): Promise<ITokensInfo> {
     const result = await AppDataSource.manager.transaction(
       async (transactionalManager) => {
-        const refreshToken = await refreshTokenRepository.findOneByToken(
-          token_hash,
+        const refreshTokenHashed = createHash("sha256")
+          .update(refreshToken)
+          .digest("hex");
+
+        const foundRefreshToken = await refreshTokenRepository.findOneByToken(
+          refreshTokenHashed,
           transactionalManager,
         );
 
-        if (!refreshToken)
+        if (!foundRefreshToken) {
           throw new UnauthorizedException("Refresh token not found");
+        }
 
-        // This basically means that the refresh token has been compromised
-        /* The person is trying to use a token that the revoked_date is not null 
-           and also the replaced_by_token_id means that the token was already rotated */
-
-        if (refreshToken.revoked_at && refreshToken.replaced_by_token_id) {
+        // Detect refresh token reuse
+        if (
+          foundRefreshToken.revoked_at &&
+          foundRefreshToken.replaced_by_token_id
+        ) {
           const today = new Date();
 
           await transactionalManager.update(
             SessionEntity,
-            { uuid: refreshToken.session.uuid },
+            { id: foundRefreshToken.session.id, revoked_at: IsNull() },
             { revoked_at: today },
           );
 
           await transactionalManager.update(
             RefreshTokenEntity,
-            { session_id: refreshToken.session.id },
+            {
+              session_id: foundRefreshToken.session.id,
+              revoked_at: IsNull(),
+            },
             { revoked_at: today },
           );
 
-          isRefreshTokenReuseDetected = true;
+          return { reuseDetected: true as const };
         }
 
-        const isRefreshTokenExpired =
-          new Date().getTime() > refreshToken.expires_at.getTime();
+        // Reject manually revoked tokens
+        if (foundRefreshToken.revoked_at)
+          throw new UnauthorizedException("Refresh token was already revoked");
 
-        if (isRefreshTokenExpired)
-          throw new NotFoundException("Refresh token is expired");
+        const isExpired = Date.now() > foundRefreshToken.expires_at.getTime();
 
-        return await refreshTokenService.rotate(
-          refreshToken,
+        if (isExpired)
+          throw new UnauthorizedException("Refresh token is expired");
+
+        const tokens = await refreshTokenService.rotate(
+          foundRefreshToken,
           transactionalManager,
         );
+
+        return {
+          reuseDetected: false as const,
+          tokens,
+        };
       },
     );
 
-    if (isRefreshTokenReuseDetected)
-      throw new UnauthorizedException("Refresh token was already revoked");
+    if (result.reuseDetected) {
+      throw new UnauthorizedException("Refresh token reuse detected");
+    }
 
-    return result;
+    return result.tokens;
   },
   async me(user_uuid: string): Promise<IMe> {
     const user = await userRepository.findOneByUuid(user_uuid);
