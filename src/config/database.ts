@@ -16,8 +16,8 @@ const AppDataSource: DataSource = new DataSource({
 
   logging: env.APP_ENV === "dev" ? ["query", "error"] : undefined,
 
-  entities: [path.join(__direname, "../database/entities/*.entity.{ts, js}")],
-  migrations: [path.join(__direname, "../database/migrations/*.{ts, js}")],
+  entities: [path.join(__direname, "../database/entities/*.entity.{ts,js}")],
+  migrations: [path.join(__direname, "../database/migrations/*.{ts,js}")],
 });
 
 export default AppDataSource;

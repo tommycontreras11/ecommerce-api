@@ -27,4 +27,4 @@ USER node
 
 EXPOSE 3000
 
-CMD ["node", "dist/server.js"]
+CMD ["sh", "-c", "node ./node_modules/typeorm/cli.js migration:run -d ./dist/config/database.js && node ./dist/database/seeds/index.js && node dist/server.js"]
