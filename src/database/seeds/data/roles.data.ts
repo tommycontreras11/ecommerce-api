@@ -1,8 +1,12 @@
 import { ICreateRole } from "../../../modules/roles/roles.types.js";
 
 export const rolesData: ICreateRole[] = [
-    {
-        name: "Admin",
-        description: "Admin of the app"
-    }
-]
+  {
+    name: "admin",
+    description: "Full administrative access to the platform",
+  },
+  {
+    name: "customer",
+    description: "Regular registered customer",
+  },
+];
