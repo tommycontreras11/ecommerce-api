@@ -32,9 +32,12 @@ export const refreshController = async (req: Request, res: Response) => {
       .status(StatusCode.UNAUTHORIZED)
       .json({ error: { message: "Refresh token is required" } });
 
-  clearTokenCookie(res, "refresh_token");
   const auth = await authService.refresh(refreshToken);
 
+  clearTokenCookie(res, "refresh_token");
+  clearTokenCookie(res, "access_token");
+
+  setTokenCookie(res, "access_token", auth.access_token);
   setTokenCookie(res, "refresh_token", auth.refresh_token);
 
   return res.status(StatusCode.OK).json({ data: auth });

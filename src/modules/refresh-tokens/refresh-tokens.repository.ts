@@ -11,7 +11,7 @@ export const refreshTokenRepository = {
     return transactionalManager.findOne(RefreshTokenEntity, {
       relations: { session: { user: true } },
       where: { token_hash: token },
-      lock: { mode: "pessimistic_write" },
+      lock: { mode: "pessimistic_write", tables: ["refresh_tokens"] },
     });
   },
   findCurrent(
@@ -21,7 +21,7 @@ export const refreshTokenRepository = {
     return transactionalManager.findOne(RefreshTokenEntity, {
       relations: { session: true },
       where: { token_hash: token, replaced_by_token_id: IsNull(), revoked_at: IsNull() },
-      lock: { mode: "pessimistic_write" },
+      lock: { mode: "pessimistic_write", tables: ["refresh_tokens"] },
     });
   },
   modify(
