@@ -1,4 +1,4 @@
-import { ICreatePermission } from "../../../modules/permissions/permissions.types.js";
+import { ICreatePermission } from "./../../../modules/permissions/permissions.types.js";
 
 export const permissionsData: ICreatePermission[] = [
   {
