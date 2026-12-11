@@ -9,7 +9,7 @@
     "typeorm": "tsx ./node_modules/typeorm/cli.js -d ./src/config/database.ts",
     "migration:generate": "npm run typeorm -- migration:generate",
     "migration:run": "npm run typeorm -- migration:run",
-    "migration:seed": "tsx src/database/seeders/index.ts",
+    "migration:seed": "tsx src/database/seeds/index.ts",
     "migration:revert": "npm run typeorm -- migration:revert"
   },
   "keywords": [],
