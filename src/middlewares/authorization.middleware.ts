@@ -20,7 +20,7 @@ export const authorize = (action: string, resource: string) => {
 
       if (!hasPermission)
         return res
-          .status(StatusCode.UNAUTHORIZED)
+          .status(StatusCode.FORBIDDEN)
           .json({
             error: {
               message: "You don't have permission to perform this action",
