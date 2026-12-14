@@ -1,10 +1,12 @@
-import { Column, Entity, OneToMany } from "typeorm";
+import { Column, Entity, OneToMany, Unique } from "typeorm";
 import { BaseEntity } from "./base/base.entity.js";
 import { RolePermissionEntity } from "./role-permission.entity.js";
 
+@Unique(["resource", "action"])
+@Unique(["name"])
 @Entity({ name: "permissions" })
 export class PermissionEntity extends BaseEntity {
-  @Column({ type: "varchar", unique: true })
+  @Column({ type: "varchar" })
   name: string;
 
   @Column({ type: "text", nullable: true })
@@ -22,3 +24,4 @@ export class PermissionEntity extends BaseEntity {
   )
   role_permissions: RolePermissionEntity[];
 }
+
