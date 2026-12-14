@@ -21,6 +21,22 @@ const validateExistingPermissionByName = async (
     throw new ConflictException("Please, select other name");
 };
 
+const validateExistingPermissionByResourceAndAction = async (
+  resource: string,
+  action: string,
+  uuid?: string,
+): Promise<void> => {
+  const permission = await permissionRepository.findOneByActionAndResource(
+    action,
+    resource,
+  );
+
+  if (permission && permission.uuid != uuid)
+    throw new ConflictException(
+      "A permission with this resource and action already exists",
+    );
+};
+
 export const permissionService = {
   async getAll(): Promise<IPermission[]> {
     return permissionsFormatted(await permissionRepository.findAll());
@@ -37,6 +53,11 @@ export const permissionService = {
 
     if (permission) throw new ConflictException("Please, select other name");
 
+    await validateExistingPermissionByResourceAndAction(
+      payload.resource,
+      payload.action,
+    );
+
     return permissionFormatted(await permissionRepository.save(payload));
   },
   async update(
@@ -48,6 +69,11 @@ export const permissionService = {
     if (!permission) throw new NotFoundException("Permission not found");
 
     if (name) await validateExistingPermissionByName(uuid, name);
+
+    const resource = payload.resource ?? permission.resource;
+    const action = payload.action ?? permission.action;
+
+    await validateExistingPermissionByResourceAndAction(resource, action, uuid);
 
     return permissionFormatted(
       await permissionRepository.modify(permission, { name, ...payload }),

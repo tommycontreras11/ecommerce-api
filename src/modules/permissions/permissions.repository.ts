@@ -1,6 +1,9 @@
 import AppDataSource from "../../config/database.js";
 import { PermissionEntity } from "../../database/entities/permission.entity.js";
-import { CreatePermission, UpdatePermission } from "./permissions.validation.js";
+import {
+  CreatePermission,
+  UpdatePermission,
+} from "./permissions.validation.js";
 
 const entity = AppDataSource.getRepository(PermissionEntity);
 
@@ -13,6 +16,9 @@ export const permissionRepository = {
   },
   findOneByName(name: string): Promise<PermissionEntity | null> {
     return entity.findOneBy({ name });
+  },
+  findOneByActionAndResource(action: string, resource: string) {
+    return entity.findOneBy({ action, resource });
   },
   save(payload: CreatePermission): Promise<PermissionEntity> {
     const permission = entity.create({
