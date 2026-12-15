@@ -5,6 +5,7 @@ import {
   generateRefreshToken,
 } from "../../common/utils/jwt.util.js";
 import { compareData } from "../../common/utils/string.util.js";
+import { ensureEmailIsAvailable } from "../../common/utils/user.util.js";
 import AppDataSource from "../../config/database.js";
 import { env } from "../../config/env.js";
 import { RefreshTokenEntity } from "../../database/entities/refresh-token.entity.js";
@@ -12,11 +13,15 @@ import { SessionEntity } from "../../database/entities/session.entity.js";
 import { NotFoundException } from "../../exceptions/not-found.exception.js";
 import { UnauthorizedException } from "../../exceptions/unauthorized.exception.js";
 import { meFormatted, tokensInfoFormatted } from "../../mappers/auth.mapper.js";
+import { userFormatted } from "../../mappers/user.mapper.js";
 import { refreshTokenRepository } from "../refresh-tokens/refresh-tokens.repository.js";
 import { refreshTokenService } from "../refresh-tokens/refresh-tokens.service.js";
+import { roleRepository } from "../roles/roles.repository.js";
 import { userRepository } from "../users/users.repository.js";
+import { createUserWithRole } from "../users/users.service.js";
+import { IUser } from "../users/users.types.js";
 import { IMe, ITokensInfo } from "./auth.types.js";
-import { SignIn } from "./auth.validation.js";
+import { SignIn, SignUp } from "./auth.validation.js";
 
 export const authService = {
   async signIn(
@@ -77,6 +82,17 @@ export const authService = {
       token_type: "Bearer",
       expires_in: env.JWT_EXPIRATION_TOKEN,
     });
+  },
+  async signUp(payload: SignUp): Promise<IUser> {
+    await ensureEmailIsAvailable(payload.email);
+
+    const foundRole = await roleRepository.findOneByName("customer");
+
+    if (!foundRole) throw new NotFoundException("Role not found");
+
+    const userCreated = await createUserWithRole(payload, foundRole);
+
+    return userFormatted(userCreated);
   },
   async signOut(refreshToken: string) {
     const refreshTokenHashed = createHash("sha256")

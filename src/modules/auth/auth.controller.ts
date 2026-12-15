@@ -24,6 +24,12 @@ export const signInController = async (req: Request, res: Response) => {
   return res.status(StatusCode.OK).json({ data: auth });
 };
 
+export const signUpController = async (req: Request, res: Response) => {
+  const auth = authService.signUp(req.body)
+
+  return res.status(StatusCode.CREATED).json({ data: auth })
+}
+
 export const refreshController = async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refresh_token;
 
