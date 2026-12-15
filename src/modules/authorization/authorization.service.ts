@@ -3,7 +3,7 @@ import { userRepository } from "../users/users.repository.js";
 import { authorizationRepository } from "./authorization.repository.js";
 
 export const authorizationService = {
-  async hasPermission(user_uuid: string, action: string, resource: string) {
+  async hasPermission(user_uuid: string, action: string, resource: string): Promise<boolean> {
     const user = await userRepository.findOneByUuid(user_uuid);
 
     if (!user) throw new NotFoundException("User not found");

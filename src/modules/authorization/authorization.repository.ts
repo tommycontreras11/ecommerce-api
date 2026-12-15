@@ -4,7 +4,9 @@ import { UserRoleEntity } from "../../database/entities/user-role.entity.js";
 const entity = AppDataSource.getRepository(UserRoleEntity);
 
 export const authorizationRepository = {
-  findPermissionsByUserUuid(userUuid: string) {
+  findPermissionsByUserUuid(
+    userUuid: string,
+  ): Promise<{ resource: string; action: string }[]> {
     return entity
       .createQueryBuilder("userRole")
       .innerJoin("userRole.user", "user")
