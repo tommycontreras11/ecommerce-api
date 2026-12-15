@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const createUserSchema = z.object({
+export const createUserBaseSchema = z.object({
   first_name: z
     .string({ error: "First name is required" })
     .trim()
@@ -16,8 +16,11 @@ export const createUserSchema = z.object({
   password: z
     .string({ error: "Password is required" })
     .trim()
-    .max(255, { error: "Max length is 255" }),
-  role_uuid: z.uuid({ version: "v4", error: "Role uuid is required" }).trim().optional(),
+    .max(255, { error: "Max length is 255" })
+})
+
+export const createUserSchema = createUserBaseSchema.extend({
+  role_uuid: z.uuid({ version: "v4", error: "Role uuid is required" }).trim(),
 });
 
 export const updateUserSchema = z
