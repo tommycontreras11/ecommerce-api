@@ -13,8 +13,8 @@ export class CategoryEntity extends BaseEntity {
   @Column({ type: "text", nullable: true })
   description: string;
 
-  @Column({ type: "uuid", nullable: true })
-  parent_id: string | null;
+  @Column({ type: "int", nullable: true })
+  parent_id: number;
 
   @Column({ type: "bool", default: true })
   is_active: boolean;
@@ -24,7 +24,7 @@ export class CategoryEntity extends BaseEntity {
     onDelete: "SET NULL",
   })
   @JoinColumn({ name: "parent_id", referencedColumnName: "id" })
-  parent: CategoryEntity | null;
+  parent: CategoryEntity;
 
   @OneToMany(() => CategoryEntity, (category) => category.parent)
   children: CategoryEntity[];

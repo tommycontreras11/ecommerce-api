@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateProductsAndProductCategoriesAndProductImages1797360525263 implements MigrationInterface {
-    name = 'CreateProductsAndProductCategoriesAndProductImages1797360525263'
+export class CreateProductsAndProductCategoriesAndProductImages1797361698046 implements MigrationInterface {
+    name = 'CreateProductsAndProductCategoriesAndProductImages1797361698046'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "product_images" ("id" SERIAL NOT NULL, "uuid" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP WITH TIME ZONE, "image_url" text NOT NULL, "alt_text" character varying(255), "sort_order" integer NOT NULL DEFAULT '0', "is_primary" boolean NOT NULL DEFAULT false, "product_id" integer NOT NULL, CONSTRAINT "PK_1974264ea7265989af8392f63a1" PRIMARY KEY ("id"))`);
