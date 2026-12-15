@@ -11,21 +11,42 @@ import {
   createPermissionSchema,
   updatePermissionSchema,
 } from "../../../modules/permissions/permissions.validation.js";
+import { authentication } from "../../../middlewares/authentication.middleware.js";
+import { authorize } from "../../../middlewares/authorization.middleware.js";
 
 const router = Router();
 
-router.get("/", getAllPermissionController);
-router.get("/:uuid", getByUuidPermissionController);
+router.get(
+  "/",
+  authentication,
+  authorize("read", "permission"),
+  getAllPermissionController,
+);
+router.get(
+  "/:uuid",
+  authentication,
+  authorize("read", "permission"),
+  getByUuidPermissionController,
+);
 router.post(
   "/",
   schemaValidator(createPermissionSchema),
+  authentication,
+  authorize("create", "permission"),
   createPermissionController,
 );
 router.patch(
   "/:uuid",
   schemaValidator(updatePermissionSchema),
+  authentication,
+  authorize("update", "permission"),
   updatePermissionController,
 );
-router.delete("/:uuid", deletePermissionController);
+router.delete(
+  "/:uuid",
+  authentication,
+  authorize("delete", "permission"),
+  deletePermissionController,
+);
 
 export default router;

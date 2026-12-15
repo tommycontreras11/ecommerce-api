@@ -11,13 +11,42 @@ import {
   createRoleSchema,
   updateRoleSchema,
 } from "../../../modules/roles/roles.validation.js";
+import { authorize } from "../../../middlewares/authorization.middleware.js";
+import { authentication } from "../../../middlewares/authentication.middleware.js";
 
 const router = Router();
 
-router.get("/", getAllRoleController);
-router.get("/:uuid", getByUuidRoleController);
-router.post("/", schemaValidator(createRoleSchema), createRoleController);
-router.patch("/:uuid", schemaValidator(updateRoleSchema), updateRoleController);
-router.delete("/:uuid", deleteRoleController);
+router.get(
+  "/",
+  authentication,
+  authorize("read", "role"),
+  getAllRoleController,
+);
+router.get(
+  "/:uuid",
+  authentication,
+  authorize("read", "role"),
+  getByUuidRoleController,
+);
+router.post(
+  "/",
+  schemaValidator(createRoleSchema),
+  authentication,
+  authorize("create", "role"),
+  createRoleController,
+);
+router.patch(
+  "/:uuid",
+  schemaValidator(updateRoleSchema),
+  authentication,
+  authorize("update", "role"),
+  updateRoleController,
+);
+router.delete(
+  "/:uuid",
+  authentication,
+  authorize("delete", "role"),
+  deleteRoleController,
+);
 
 export default router;
