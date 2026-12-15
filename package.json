@@ -4,22 +4,37 @@
   "description": "RESTful e-commerce API with JWT authentication, product and inventory management, shopping carts, order processing, and Stripe payment integration. Built with TypeScript and designed with a scalable architecture for secure and reliable commerce operations.",
   "main": "server.ts",
   "scripts": {
-    "dev": "tsx watch src/server.ts"
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "typeorm": "tsx ./node_modules/typeorm/cli.js -d ./src/config/database.ts",
+    "migration:generate": "npm run typeorm -- migration:generate",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:seed": "tsx src/database/seeds/index.ts",
+    "migration:revert": "npm run typeorm -- migration:revert"
   },
   "keywords": [],
   "author": "Tommy Contreras",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.2",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.0",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "tsx": "^4.23.15",
-    "typeorm": "^1.1.1"
+    "typeorm": "^1.1.1",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }
