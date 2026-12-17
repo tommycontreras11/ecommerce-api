@@ -6,8 +6,8 @@ export const createCategorySchema = z.object({
     .trim()
     .max(120, { error: "Max length is 120" }),
   description: z.string().trim().optional(),
-  parentUuid: z
-    .uuid({ version: "v4", error: "Parent uuid is required" })
+  parent_uuid: z
+    .uuid({ version: "v4", error: "Must be a valid uuid" })
     .optional(),
 });
 
@@ -18,8 +18,8 @@ export const updateCategorySchema = z
       .trim()
       .max(120, { error: "Max length is 120" }),
     description: z.string().trim().optional(),
-    parentUuid: z
-      .uuid({ version: "v4", error: "Parent uuid is required" })
+    parent_uuid: z
+      .uuid({ version: "v4", error: "Must be a valid uuid" })
       .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
